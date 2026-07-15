@@ -1,10 +1,6 @@
 pipeline {
     agent any
 
-    tools {
-        maven 'Maven'
-    }
-
     environment {
         DOCKERHUB_CREDENTIALS = 'dockerhub-creds'
         SONARQUBE_ENV = 'SonarQube'
@@ -13,14 +9,6 @@ pipeline {
     }
 
     stages {
-
-        stage('Checkout') {
-            steps {
-                git branch: 'main',
-                url: 'https://github.com/shisodeaakanksha-sys/Netflix.git'
-            }
-        }
-
         stage('Build Backend') {
             steps {
                 dir('backend') {
@@ -116,7 +104,7 @@ pipeline {
 
     post {
         always {
-            cleanWs()
+            deleteDir()
         }
 
         success {
