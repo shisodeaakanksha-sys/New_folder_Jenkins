@@ -24,7 +24,10 @@ pipeline {
         stage('Build Backend') {
             steps {
                 dir('backend') {
-                    sh 'mvn clean package -DskipTests'
+                    sh '''
+            	    mvn -version
+            	    mvn clean package -DskipTests
+            	    '''
                 }
             }
         }
