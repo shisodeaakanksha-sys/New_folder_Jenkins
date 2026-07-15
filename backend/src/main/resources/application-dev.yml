@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://postgres:5432/netflixdb
+    username: netflixuser
+    password: Netflix@123
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  sql:
+    init:
+      mode: never
+
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+    org.springframework.security: TRACE
+    org.springframework.web: DEBUG
+    org.springframework.web.servlet: TRACE
+
+jwt:
+  secret: ZmY0ZWE0MjJlM2Y3NTA0M2E0Nzg4MjQ5M2MxMWUwMjE4Y2E4MWFjNTk4MzQ4NGE3MjA0YjVjNjQ5M2MxM2I2YQ==
+  expiration: 86400000
+
+tmdb:
+  base-url: https://api.themoviedb.org/3
+  bearer-token: eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI5MDM1YzMxNzlmYzk4Zjg2NjVlYWVmMzVmYzhjYWIxOCIsIm5iZiI6MTc4MzU4OTU1Ny4yNzgsInN1YiI6IjZhNGY2YWI1MTVhYmVmOTdhNTJkZTg3MSIsInNjb3BlcyI6WyJhcGlfcmVhZCJdLCJ2ZXJzaW9uIjoxfQ.fO9hXM5L9Y3hbnPSxNxlIQ8GdPSnbW_216vYuHcIsvA
+
+server:
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: always

@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: netflix-backend
+
+  profiles:
+    active: dev
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,mappings
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO
+    com.netflix: DEBUG
+    org.springframework.security: TRACE
