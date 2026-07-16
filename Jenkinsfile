@@ -250,34 +250,25 @@ pipeline {
         }
 
 
-
-
-
         stage('Deploy') {
+    steps {
+        sh '''
+        echo "Cleaning old containers..."
 
+        docker compose down --remove-orphans || true
 
-            steps {
+        docker rm -f netflix-postgres || true
+        docker rm -f netflix-backend || true
+        docker rm -f netflix-frontend || true
 
+        docker network prune -f || true
 
-                sh '''
+        echo "Starting containers..."
 
-                echo "Deploying Application"
-
-
-                docker compose down || true
-
-
-                docker compose up -d
-
-
-
-                '''
-
-            }
-
-        }
-
-
+        docker compose up -d --build
+        '''
+    }
+}
 
     }
 
