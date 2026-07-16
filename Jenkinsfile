@@ -5,8 +5,8 @@ pipeline {
 
     environment {
 
-        BACKEND_IMAGE = "your-dockerhub-username/netflix-backend"
-        FRONTEND_IMAGE = "your-dockerhub-username/netflix-frontend"
+        BACKEND_IMAGE = "YOUR_DOCKERHUB_USERNAME/netflix-backend"
+        FRONTEND_IMAGE = "YOUR_DOCKERHUB_USERNAME/netflix-frontend"
 
     }
 
@@ -72,7 +72,6 @@ pipeline {
 
 
 
-
         stage('SonarQube Analysis') {
 
             steps {
@@ -82,9 +81,11 @@ pipeline {
                     withSonarQubeEnv('SonarQube') {
 
                         withCredentials([
-                            string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
+                            string(
+                                credentialsId: 'sonar-token',
+                                variable: 'SONAR_TOKEN'
+                            )
                         ]) {
-
 
                             sh '''
 
@@ -111,19 +112,24 @@ pipeline {
         }
 
 
-	stage('Quality Gate') {
 
-    steps {
+        stage('Quality Gate') {
 
-        timeout(time: 10, unit: 'MINUTES') {
+            steps {
 
-            waitForQualityGate abortPipeline: false
+                timeout(time: 10, unit: 'MINUTES') {
+
+                    waitForQualityGate abortPipeline: false
+
+                }
+
+            }
 
         }
 
-    }
 
-}
+
+
         stage('Build Backend Image') {
 
             steps {
@@ -170,40 +176,60 @@ pipeline {
 
 
 
-
         stage('Push Docker Images') {
 
             steps {
-		 withCredentials([
-            usernamePassword(
-                credentialsId: 'dockerhub-credentials',
-                usernameVariable: 'DOCKER_USER',
-                passwordVariable: 'DOCKER_PASS'
-            )
-        ]) {
 
 
-                sh '''
+                withCredentials([
 
-                echo $DOCKERHUB_CREDENTIALS_PSW | docker login \
-                -u $DOCKERHUB_CREDENTIALS_USR \
-                --password-stdin
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
 
-
-
-                docker push $BACKEND_IMAGE:$BUILD_NUMBER
-
-
-                docker push $FRONTEND_IMAGE:$BUILD_NUMBER
+                ]) {
 
 
-                '''
+                    sh '''
+
+                    echo "Logging into Docker Hub"
+
+
+
+                    echo $DOCKER_PASS | docker login \
+                    -u $DOCKER_USER \
+                    --password-stdin
+
+
+
+                    echo "Pushing Backend Image"
+
+
+
+                    docker push $BACKEND_IMAGE:$BUILD_NUMBER
+
+
+
+
+                    echo "Pushing Frontend Image"
+
+
+
+                    docker push $FRONTEND_IMAGE:$BUILD_NUMBER
+
+
+
+                    '''
+
+                }
 
             }
 
         }
 
-}
+
 
 
 
@@ -217,10 +243,17 @@ pipeline {
                 echo "Deploying Application"
 
 
+
                 docker compose down || true
 
 
+
+                docker compose pull
+
+
+
                 docker compose up -d
+
 
 
                 '''
@@ -232,6 +265,8 @@ pipeline {
 
 
     }
+
+
 
 
 
@@ -247,6 +282,8 @@ pipeline {
         }
 
 
+
+
         failure {
 
             echo "Pipeline Failed"
@@ -254,12 +291,16 @@ pipeline {
         }
 
 
+
+
         always {
-            
-	   deleteDir()
+
+            deleteDir()
 
         }
 
+
     }
+
 
 }
