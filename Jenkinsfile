@@ -5,8 +5,8 @@ pipeline {
 
     environment {
 
-        BACKEND_IMAGE = "your-dockerhub-username/netflix-backend"
-        FRONTEND_IMAGE = "your-dockerhub-username/netflix-frontend"
+        BACKEND_IMAGE = "aakankshas3107/netflix-backend"
+        FRONTEND_IMAGE = "aakankshas3107/netflix-frontend"
 
     }
 
