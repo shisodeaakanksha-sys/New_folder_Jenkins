@@ -21,19 +21,22 @@ pipeline {
         }
 
         stage('SonarQube Analysis') {
-            steps {
-                dir('backend') {
-                    withSonarQubeEnv('SonarQube') {
-                        sh '''
-                        mvn sonar:sonar \
+ 	   steps {
+        	dir('backend') {
+            	   withSonarQubeEnv('SonarQube') {
+                	withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    	sh '''
+                    	mvn sonar:sonar \
                         -Dsonar.projectKey=Netflix \
                         -Dsonar.projectName=Netflix \
-                        -Dsonar.java.binaries=target/classes
-                        '''
-                    }
-                }
-            }
-        }
+                        -Dsonar.java.binaries=target/classes \
+                      	-Dsonar.token=$SONAR_TOKEN
+                    	'''
+           	        }
+            	   }
+           	}
+    	     }
+	}
 
         stage('Quality Gate') {
             steps {
