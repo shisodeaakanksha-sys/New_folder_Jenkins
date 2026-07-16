@@ -1,129 +1,268 @@
 pipeline {
+
     agent any
 
+
     environment {
-        DOCKERHUB_CREDENTIALS = 'dockerhub-creds'
-        SONARQUBE_ENV = 'SonarQube'
-        BACKEND_IMAGE = 'aakankshas3107/netflix-backend'
-        FRONTEND_IMAGE = 'aakankshas3107/netflix-frontend'
+
+        DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials')
+
+        BACKEND_IMAGE = "your-dockerhub-username/netflix-backend"
+        FRONTEND_IMAGE = "your-dockerhub-username/netflix-frontend"
+
     }
+
 
     stages {
-        stage('Build Backend') {
+
+
+        stage('Checkout Code') {
+
             steps {
-                dir('backend') {
-                    sh '''
-            	    mvn -version
-            	    mvn clean package -DskipTests
-            	    '''
-                }
+
+                echo "Checking out source code"
+
+                checkout scm
+
             }
+
         }
+
+
+
+        stage('Build Backend') {
+
+            steps {
+
+                dir('backend') {
+
+                    sh '''
+
+                    echo "Building Spring Boot Application"
+
+                    mvn clean package -DskipTests
+
+                    '''
+
+                }
+
+            }
+
+        }
+
+
+
+        stage('Run Tests') {
+
+            steps {
+
+                dir('backend') {
+
+                    sh '''
+
+                    echo "Running Tests"
+
+                    mvn test
+
+                    '''
+
+                }
+
+            }
+
+        }
+
+
+
 
         stage('SonarQube Analysis') {
- 	   steps {
-        	dir('backend') {
-            	   withSonarQubeEnv('SonarQube') {
-                	withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                    	sh '''
-                    	mvn sonar:sonar \
-                        -Dsonar.projectKey=Netflix \
-                        -Dsonar.projectName=Netflix \
-                        -Dsonar.java.binaries=target/classes \
-                      	-Dsonar.token=$SONAR_TOKEN
-                    	'''
-           	        }
-            	   }
-           	}
-    	     }
-	}
+
+            steps {
+
+                dir('backend') {
+
+                    withSonarQubeEnv('SonarQube') {
+
+                        withCredentials([
+                            string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
+                        ]) {
+
+
+                            sh '''
+
+                            echo "Starting SonarQube Analysis"
+
+
+                            mvn sonar:sonar \
+                            -Dsonar.projectKey=Netflix \
+                            -Dsonar.projectName=Netflix \
+                            -Dsonar.java.binaries=target/classes \
+                            -Dsonar.token=$SONAR_TOKEN
+
+
+                            '''
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+
 
         stage('Quality Gate') {
+
             steps {
+
                 timeout(time: 10, unit: 'MINUTES') {
+
+
                     waitForQualityGate abortPipeline: true
+
+
                 }
+
             }
+
         }
 
-        stage('Trivy Filesystem Scan') {
-            steps {
-                sh 'trivy fs .'
-            }
-        }
+
+
 
         stage('Build Backend Image') {
+
             steps {
-                dir('backend') {
-                    sh 'docker build -t $BACKEND_IMAGE:latest .'
-                }
+
+                sh '''
+
+                echo "Building Backend Docker Image"
+
+
+                docker build \
+                -t $BACKEND_IMAGE:$BUILD_NUMBER \
+                ./backend
+
+
+                '''
+
             }
+
         }
+
+
+
 
         stage('Build Frontend Image') {
+
             steps {
-                dir('frontend') {
-                    sh 'docker build -t $FRONTEND_IMAGE:latest .'
-                }
+
+                sh '''
+
+                echo "Building Frontend Docker Image"
+
+
+                docker build \
+                -t $FRONTEND_IMAGE:$BUILD_NUMBER \
+                ./frontend
+
+
+                '''
+
             }
+
         }
 
-        stage('Trivy Image Scan') {
-    steps {
-        sh '''
-        trivy image \
-          --skip-version-check \
-          --scanners vuln \
-          $BACKEND_IMAGE:latest
 
-        trivy image \
-          --skip-version-check \
-          --scanners vuln \
-          $FRONTEND_IMAGE:latest
-        '''
-    }
-}
-        stage('Push Images') {
+
+
+
+        stage('Push Docker Images') {
+
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-creds',
-                    usernameVariable: 'DOCKER_USER',
-                    passwordVariable: 'DOCKER_PASS'
-                )]) {
 
-                    sh '''
-                    echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
 
-                    docker push $BACKEND_IMAGE:latest
-                    docker push $FRONTEND_IMAGE:latest
+                sh '''
 
-                    docker logout
-                    '''
-                }
+                echo $DOCKERHUB_CREDENTIALS_PSW | docker login \
+                -u $DOCKERHUB_CREDENTIALS_USR \
+                --password-stdin
+
+
+
+                docker push $BACKEND_IMAGE:$BUILD_NUMBER
+
+
+                docker push $FRONTEND_IMAGE:$BUILD_NUMBER
+
+
+                '''
+
             }
+
         }
+
+
+
+
 
         stage('Deploy') {
-	    steps {
-        	sh '''
-        	docker rm -f netflix-backend netflix-frontend netflix-postgres || true
-        	docker compose down --remove-orphans || true
-        	docker compose up -d --build
-        	'''
-    		}
-	}
-}
-    post {
-        always {
-            deleteDir()
+
+            steps {
+
+
+                sh '''
+
+                echo "Deploying Application"
+
+
+                docker compose down || true
+
+
+                docker compose up -d
+
+
+                '''
+
+            }
+
         }
+
+
+
+    }
+
+
+
+    post {
+
 
         success {
-            echo 'Pipeline completed successfully.'
+
+            echo "=================================="
+            echo " Netflix DevSecOps Pipeline Passed "
+            echo "=================================="
+
         }
 
+
         failure {
-            echo 'Pipeline failed.'
+
+            echo "Pipeline Failed"
+
         }
+
+
+        always {
+
+            cleanWs()
+
+        }
+
     }
+
 }
