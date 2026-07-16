@@ -104,14 +104,15 @@ pipeline {
         }
 
         stage('Deploy') {
-    steps {
-        sh '''
-        docker rm -f netflix-backend netflix-frontend netflix-postgres || true
-        docker compose down --remove-orphans || true
-        docker compose up -d --build
-        '''
-    }
-}
+	    steps {
+        	sh '''
+        	docker rm -f netflix-backend netflix-frontend netflix-postgres || true
+        	docker compose down --remove-orphans || true
+        	docker compose up -d --build
+        	'''
+    		}
+	}
+
     post {
         always {
             deleteDir()
