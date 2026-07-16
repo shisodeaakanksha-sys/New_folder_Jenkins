@@ -69,18 +69,20 @@ pipeline {
         }
 
         stage('Trivy Image Scan') {
- 	   steps {
-        	sh '''
-        	docker run --rm \
-          	 -v /var/run/docker.sock:/var/run/docker.sock \
-          	 -v /tmp:/tmp \
-          	 aquasec/trivy:latest image $BACKEND_IMAGE:latest
+    steps {
+        sh '''
+        trivy image \
+          --skip-version-check \
+          --scanners vuln \
+          --skip-java-db-update \
+          $BACKEND_IMAGE:latest
 
-        	docker run --rm \
-          	 -v /var/run/docker.sock:/var/run/docker.sock \
-          	 -v /tmp:/tmp \
-          	 aquasec/trivy:latest image $FRONTEND_IMAGE:latest
-        	'''
+        trivy image \
+          --skip-version-check \
+          --scanners vuln \
+          --skip-java-db-update \
+          $FRONTEND_IMAGE:latest
+        '''
     }
 }
         stage('Push Images') {
