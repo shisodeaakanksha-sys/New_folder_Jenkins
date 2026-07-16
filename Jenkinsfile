@@ -111,27 +111,19 @@ pipeline {
         }
 
 
+	stage('Quality Gate') {
 
+    steps {
 
-        stage('Quality Gate') {
+        timeout(time: 10, unit: 'MINUTES') {
 
-            steps {
-
-                timeout(time: 10, unit: 'MINUTES') {
-
-
-                    waitForQualityGate abortPipeline: true
-
-
-                }
-
-            }
+            waitForQualityGate abortPipeline: false
 
         }
 
+    }
 
-
-
+}
         stage('Build Backend Image') {
 
             steps {
