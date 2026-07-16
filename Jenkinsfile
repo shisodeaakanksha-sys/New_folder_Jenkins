@@ -5,8 +5,6 @@ pipeline {
 
     environment {
 
-        DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials')
-
         BACKEND_IMAGE = "your-dockerhub-username/netflix-backend"
         FRONTEND_IMAGE = "your-dockerhub-username/netflix-frontend"
 
@@ -184,6 +182,13 @@ pipeline {
         stage('Push Docker Images') {
 
             steps {
+		 withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-credentials',
+                usernameVariable: 'DOCKER_USER',
+                passwordVariable: 'DOCKER_PASS'
+            )
+        ]) {
 
 
                 sh '''
@@ -206,7 +211,7 @@ pipeline {
 
         }
 
-
+}
 
 
 
@@ -258,8 +263,8 @@ pipeline {
 
 
         always {
-
-            cleanWs()
+            
+	   deleteDir()
 
         }
 
