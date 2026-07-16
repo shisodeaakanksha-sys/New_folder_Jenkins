@@ -74,13 +74,11 @@ pipeline {
         trivy image \
           --skip-version-check \
           --scanners vuln \
-          --skip-java-db-update \
           $BACKEND_IMAGE:latest
 
         trivy image \
           --skip-version-check \
           --scanners vuln \
-          --skip-java-db-update \
           $FRONTEND_IMAGE:latest
         '''
     }
