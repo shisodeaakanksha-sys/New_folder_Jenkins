@@ -69,12 +69,20 @@ pipeline {
         }
 
         stage('Trivy Image Scan') {
-            steps {
-                sh 'trivy image $BACKEND_IMAGE:latest'
-                sh 'trivy image $FRONTEND_IMAGE:latest'
-            }
-        }
+ 	   steps {
+        	sh '''
+        	docker run --rm \
+          	 -v /var/run/docker.sock:/var/run/docker.sock \
+          	 -v /tmp:/tmp \
+          	 aquasec/trivy:latest image $BACKEND_IMAGE:latest
 
+        	docker run --rm \
+          	 -v /var/run/docker.sock:/var/run/docker.sock \
+          	 -v /tmp:/tmp \
+          	 aquasec/trivy:latest image $FRONTEND_IMAGE:latest
+        	'''
+    }
+}
         stage('Push Images') {
             steps {
                 withCredentials([usernamePassword(
