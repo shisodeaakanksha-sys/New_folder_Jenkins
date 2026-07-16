@@ -5,8 +5,8 @@ pipeline {
 
     environment {
 
-        BACKEND_IMAGE = "YOUR_DOCKERHUB_USERNAME/netflix-backend"
-        FRONTEND_IMAGE = "YOUR_DOCKERHUB_USERNAME/netflix-frontend"
+        BACKEND_IMAGE = "your-dockerhub-username/netflix-backend"
+        FRONTEND_IMAGE = "your-dockerhub-username/netflix-frontend"
 
     }
 
@@ -35,7 +35,7 @@ pipeline {
                 dir('backend') {
 
                     sh '''
-
+                    
                     echo "Building Spring Boot Application"
 
                     mvn clean package -DskipTests
@@ -78,7 +78,9 @@ pipeline {
 
                 dir('backend') {
 
+
                     withSonarQubeEnv('SonarQube') {
+
 
                         withCredentials([
                             string(
@@ -86,6 +88,7 @@ pipeline {
                                 variable: 'SONAR_TOKEN'
                             )
                         ]) {
+
 
                             sh '''
 
@@ -113,13 +116,22 @@ pipeline {
 
 
 
+
         stage('Quality Gate') {
 
             steps {
 
-                timeout(time: 10, unit: 'MINUTES') {
 
-                    waitForQualityGate abortPipeline: false
+                timeout(
+                    time: 10,
+                    unit: 'MINUTES'
+                ) {
+
+
+                    waitForQualityGate(
+                        abortPipeline: true
+                    )
+
 
                 }
 
@@ -130,9 +142,12 @@ pipeline {
 
 
 
+
         stage('Build Backend Image') {
 
+
             steps {
+
 
                 sh '''
 
@@ -153,9 +168,12 @@ pipeline {
 
 
 
+
         stage('Build Frontend Image') {
 
+
             steps {
+
 
                 sh '''
 
@@ -176,7 +194,10 @@ pipeline {
 
 
 
+
+
         stage('Push Docker Images') {
+
 
             steps {
 
@@ -194,8 +215,7 @@ pipeline {
 
                     sh '''
 
-                    echo "Logging into Docker Hub"
-
+                    echo "Logging into DockerHub"
 
 
                     echo $DOCKER_PASS | docker login \
@@ -207,21 +227,21 @@ pipeline {
                     echo "Pushing Backend Image"
 
 
-
-                    docker push $BACKEND_IMAGE:$BUILD_NUMBER
-
+                    docker push \
+                    $BACKEND_IMAGE:$BUILD_NUMBER
 
 
 
                     echo "Pushing Frontend Image"
 
 
-
-                    docker push $FRONTEND_IMAGE:$BUILD_NUMBER
+                    docker push \
+                    $FRONTEND_IMAGE:$BUILD_NUMBER
 
 
 
                     '''
+
 
                 }
 
@@ -235,6 +255,7 @@ pipeline {
 
         stage('Deploy') {
 
+
             steps {
 
 
@@ -243,13 +264,7 @@ pipeline {
                 echo "Deploying Application"
 
 
-
                 docker compose down || true
-
-
-
-                docker compose pull
-
 
 
                 docker compose up -d
@@ -268,34 +283,45 @@ pipeline {
 
 
 
-
-
     post {
+
 
 
         success {
 
-            echo "=================================="
-            echo " Netflix DevSecOps Pipeline Passed "
-            echo "=================================="
+
+            echo """
+
+            ==================================
+              Netflix DevSecOps Pipeline Passed
+            ==================================
+
+            """
 
         }
-
 
 
 
         failure {
 
-            echo "Pipeline Failed"
+
+            echo """
+
+            ==================================
+              Netflix DevSecOps Pipeline Failed
+            ==================================
+
+            """
 
         }
 
 
 
-
         always {
 
+
             deleteDir()
+
 
         }
 
